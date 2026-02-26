@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reserva de Quadras - Sua Plataforma de Reservas</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">
+          <i class="fas fa-volleyball-ball"></i>
+          <h1>ReservaQuadra</h1>
+        </div>
+        <p class="subtitle">Reserve sua quadra ideal agora!</p>
+      </div>
+      <div class="user-menu">
+        <button id="loginBtn" class="btn btn-primary">Login</button>
+        <button id="registerBtn" class="btn btn-secondary">Registrar</button>
+        <div id="usuarioLogado" class="usuario-logado" style="display: none;">
+          <span id="usuarioNome"></span>
+          <button id="sairBtn" class="btn btn-danger">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Modal de Login/Registro -->
+    <div id="authModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <div class="auth-tabs">
+          <button class="tab-btn active" data-tab="login">Login</button>
+          <button class="tab-btn" data-tab="registro">Registrar</button>
+        </div>
+
+        <!-- Formulário de Login -->
+        <form id="loginForm" class="auth-form active">
+          <h2>Entrar na sua Conta</h2>
+          <input type="email" id="loginEmail" placeholder="Email" required>
+          <input type="password" id="loginSenha" placeholder="Senha" required>
+          <button type="submit" class="btn btn-primary">Entrar</button>
+          <p id="loginError" class="error-message"></p>
+        </form>
+
+        <!-- Formulário de Registro -->
+        <form id="registroForm" class="auth-form">
+          <h2>Criar Nova Conta</h2>
+          <input type="text" id="registroNome" placeholder="Nome completo" required>
+          <input type="email" id="registroEmail" placeholder="Email" required>
+          <input type="tel" id="registroTelefone" placeholder="Telefone (opcional)">
+          <input type="password" id="registroSenha" placeholder="Senha" required>
+          <input type="password" id="registroSenhaConf" placeholder="Confirmar senha" required>
+          <button type="submit" class="btn btn-primary">Registrar</button>
+          <p id="registroError" class="error-message"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="mainContent" class="main-content" style="display: none;">
+      <!-- Navigation Tabs -->
+      <div class="nav-tabs">
+        <button class="nav-tab-btn active" data-section="reservas"><i class="fas fa-calendar-check"></i> Reservas</button>
+        <button class="nav-tab-btn" data-section="exploracao"><i class="fas fa-search"></i> Explorar</button>
+        <button class="nav-tab-btn" data-section="jogadores"><i class="fas fa-users"></i> Procurando Jogadores</button>
+        <button class="nav-tab-btn" data-section="historico"><i class="fas fa-history"></i> Histórico</button>
+        <button class="nav-tab-btn" data-section="fidelidade"><i class="fas fa-star"></i> Fidelidade</button>
+        <button class="nav-tab-btn" data-section="contato"><i class="fas fa-phone"></i> Contato</button>
+      </div>
+
+      <!-- Seção de Reservas -->
+      <section id="reservas-section" class="section active">
+        <h2>Fazer Reserva</h2>
+        <div class="reserva-form-container">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="quadraSelecionada">Selecione a Quadra:</label>
+              <select id="quadraSelecionada" required>
+                <option value="">Escolha uma quadra...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dataReservaForm">Data:</label>
+              <input type="date" id="dataReservaForm" required>
+            </div>
+            <div class="form-group">
+              <label for="horaReserva">Hora:</label>
+              <select id="horaReserva" required>
+                <option value="">Selecione o horário...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="duracaoReservaForm">Duração:</label>
+              <select id="duracaoReservaForm" required>
+                <option value="">1 hora</option>
+                <option value="">2 horas</option>
+                <option value="">3 horas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="preco-info">
+              <p><strong>Valor:</strong> <span id="precoDisplay">R$ 0,00</span></p>
+              <p><strong>Promoção:</strong> <span id="promocaoDisplay">-</span></p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="quantidadeJogadores">Quantidade de Jogadores:</label>
+              <input type="number" id="quantidadeJogadores" min="1" max="20" value="1">
+            </div>
+            <div class="form-group">
+              <label for="tipoPagamento">Tipo de Pagamento:</label>
+              <select id="tipoPagamento" required>
+                <option value="pix">Pix</option>
+                <option value="cartao">Cartão de Crédito/Débito</option>
+                <option value="dinheiro">Pagamento no Local</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btnReservaRapida" class="btn btn-success btn-lg">⚡ RESERVA RÁPIDA</button>
+        </div>
+
+        <!-- Quadras Disponíveis -->
+        <div class="quadras-grid" id="quadrasGrid">
+          <!-- Carregado dinamicamente -->
+        </div>
+      </section>
+
+      <!-- Seção de Exploração -->
+      <section id="exploracao-section" class="section">
+        <h2>Explorar Quadras</h2>
+        <div class="filtros-exploracao">
+          <input type="text" id="filtroTipo" placeholder="Buscar por tipo..." class="filter-input">
+        </div>
+        <div class="quadras-detalhes" id="quadrasDetalhes">
+          <!-- Carregado dinamicamente -->
+        </div>
+      </section>
+
+      <!-- Seção de Procurando Jogadores -->
+      <section id="jogadores-section" class="section">
+        <h2>Procurando Jogadores</h2>
+        <div class="jogadores-container">
+          <div class="jogadores-lista" id="jogadoresList">
+            <!-- Carregado dinamicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção de Histórico -->
+      <section id="historico-section" class="section">
+        <h2>Meu Histórico de Reservas</h2>
+        <div class="historico-filtro">
+          <button class="filtro-btn active" data-filtro="todas">Todas</button>
+          <button class="filtro-btn" data-filtro="ativas">Ativas</button>
+          <button class="filtro-btn" data-filtro="canceladas">Canceladas</button>
+        </div>
+        <div class="reservas-historico" id="historicoReservas">
+          <!-- Carregado dinamicamente -->
+        </div>
+      </section>
+
+      <!-- Seção de Fidelidade -->
+      <section id="fidelidade-section" class="section">
+        <div class="fidelidade-card">
+          <h2>Programa de Fidelidade</h2>
+          <div class="fidelidade-info">
+            <div class="fidelidade-stat">
+              <h3 id="totalPontos">0</h3>
+              <p>Pontos Acumulados</p>
+            </div>
+            <div class="fidelidade-stat">
+              <h3 id="totalReservas">0</h3>
+              <p>Reservas Realizadas</p>
+            </div>
+            <div class="fidelidade-stat">
+              <h3 id="proximoDesconto">1</h3>
+              <p>Reservas até próximo desconto</p>
+            </div>
+          </div>
+          <div class="fidelidade-info-box">
+            <h3>Como Funciona</h3>
+            <ul>
+              <li>🎯 A cada reserva, acumule 1 ponto</li>
+              <li>⭐ A cada 10 reservas, ganhe 1 gratuita</li>
+              <li>🎁 Ganhe descontos exclusivos</li>
+              <li>🌟 Aproveite promoções por horário</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="planos-section">
+          <h3>Planos Mensais</h3>
+          <div class="planos-grid">
+            <div class="plano-card">
+              <h4>Básico</h4>
+              <p class="preco">R$ 299,90/mês</p>
+              <p>4 reservas incluídas</p>
+              <button class="btn btn-primary">Contratar</button>
+            </div>
+            <div class="plano-card destaque">
+              <h4>Premium</h4>
+              <p class="preco">R$ 599,90/mês</p>
+              <p>10 reservas incluídas</p>
+              <p class="desconto">Economize 20%</p>
+              <button class="btn btn-success">Contratar</button>
+            </div>
+            <div class="plano-card">
+              <h4>Pro</h4>
+              <p class="preco">R$ 999,90/mês</p>
+              <p>Reservas ilimitadas</p>
+              <button class="btn btn-primary">Contratar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção de Contato -->
+      <section id="contato-section" class="section">
+        <h2>Informações de Contato</h2>
+        <div class="contato-container">
+          <div class="contato-info">
+            <div class="info-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <h3>Endereço</h3>
+              <p id="enderecoDisplay">-</p>
+              <a id="googleMapsBtn" href="#" target="_blank" class="btn btn-sm btn-secondary">
+                <i class="fab fa-google"></i> Ver no Google Maps
+              </a>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-phone"></i>
+              <h3>Telefone</h3>
+              <p id="telefoneDisplay">-</p>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-envelope"></i>
+              <h3>Email</h3>
+              <p id="emailDisplay">-</p>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-clock"></i>
+              <h3>Horário de Funcionamento</h3>
+              <p id="horarioDisplay">-</p>
+            </div>
+          </div>
+
+          <div class="regras-politicas">
+            <div class="regras-box">
+              <h3>Regras de Uso</h3>
+              <ul id="regrasList">
+                <li>Chuteira obrigatória em quadras de futsal/areninha</li>
+                <li>Proibido fumar nas dependências</li>
+                <li>Máximo 20 pessoas por reserva</li>
+                <li>Limpeza obrigatória após uso</li>
+              </ul>
+            </div>
+
+            <div class="politica-box">
+              <h3>Política de Cancelamento e Reembolso</h3>
+              <div class="politica-content">
+                <p id="politicaCancelamento">-</p>
+                <div class="politica-detalhes">
+                  <p><strong>Até 24h antes:</strong> Reembolso total</p>
+                  <p><strong>12h a 24h antes:</strong> Reembolso de 50%</p>
+                  <p><strong>Menos de 12h:</strong> Sem reembolso</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Welcome Screen -->
+    <main id="welcomeContent" class="welcome-section">
+      <div class="welcome-card">
+        <div class="welcome-icon">🏀</div>
+        <h2>Bem-vindo à ReservaQuadra</h2>
+        <p>Sua plataforma completa para reservar quadras em um clique!</p>
+        
+        <div class="features-grid">
+          <div class="feature">
+            <i class="fas fa-check-circle"></i>
+            <h4>Múltiplos Tipos</h4>
+            <p>Futsal, Society, Vôlei, Tênis e mais</p>
+          </div>
+          <div class="feature">
+            <i class="fas fa-money-bill"></i>
+            <h4>Flexibilidade</h4>
+            <p>Pix, Cartão ou Pagamento no Local</p>
+          </div>
+          <div class="feature">
+            <i class="fas fa-star"></i>
+            <h4>Avaliações</h4>
+            <p>Veja comentários de outros usuários</p>
+          </div>
+          <div class="feature">
+            <i class="fas fa-gift"></i>
+            <h4>Fidelidade</h4>
+            <p>Ganhe recompensas a cada reserva</p>
+          </div>
+          <div class="feature">
+            <i class="fas fa-users"></i>
+            <h4>Comunidade</h4>
+            <p>Encontre jogadores perto de você</p>
+          </div>
+          <div class="feature">
+            <i class="fas fa-mobile-alt"></i>
+            <h4>Mobile</h4>
+            <p>Reserve de onde quiser</p>
+          </div>
+        </div>
+
+        <div class="welcome-buttons">
+          <button id="registrarBtn" class="btn btn-primary btn-lg">Criar Conta</button>
+          <button id="logarBtn" class="btn btn-secondary btn-lg">Fazer Login</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal de Reserva Detalhada -->
+    <div id="reservaModal" class="modal" style="display: none;">
+      <div class="modal-content modal-lg">
+        <span class="close">&times;</span>
+        <h2>Confirmar Reserva</h2>
+        <form id="confirmarReservaForm" class="reserva-detalhes-form">
+          <input type="hidden" id="reservaHoraFim">
+          
+          <div class="resumo-reserva">
+            <h3>Resumo da Reserva</h3>
+            <p><strong>Quadra:</strong> <span id="resumoQuadra"></span></p>
+            <p><strong>Data:</strong> <span id="resumoData"></span></p>
+            <p><strong>Horário:</strong> <span id="resumoHoraInicio"></span> - <span id="resumoHoraFim"></span></p>
+            <p><strong>Duração:</strong> <span id="resumoDuracao"></span>h</p>
+            <p><strong>Valor:</strong> R$ <span id="resumoValor"></span></p>
+          </div>
+
+          <div class="form-group">
+            <label for="divorcaoJogadores">Dividir valor entre quantos?</label>
+            <input type="number" id="divisaojogadores" min="1" value="1">
+            <p class="help-text">Valor individual: R$ <span id="valorIndividual"></span></p>
+          </div>
+
+          <div class="form-group">
+            <label for="quantidadeJogadores">Quantidade de Jogadores</label>
+            <input type="number" id="quantidadeJogadores" min="1" value="1">
+          </div>
+
+          <div class="form-group">
+            <label for="tipoPagamento">Forma de Pagamento</label>
+            <select id="tipoPagamento">
+              <option value="pix">💳 Pix</option>
+              <option value="cartao">💳 Cartão de Crédito/Débito</option>
+              <option value="dinheiro">💵 Dinheiro (no local)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-success btn-lg">Confirmar Reserva</button>
+          <p id="reservaError" class="error-message"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal de Avaliação -->
+    <div id="avaliacaoModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Avaliar Quadra</h2>
+        <form id="avaliacaoForm">
+          <input type="hidden" id="avaliacaoReservaId">
+          <input type="hidden" id="avaliacaoQuadraId">
+
+          <div class="form-group">
+            <label>Classificação:</label>
+            <div class="stars-rating" id="starsRating">
+              <i class="fas fa-star" data-value="1"></i>
+              <i class="fas fa-star" data-value="2"></i>
+              <i class="fas fa-star" data-value="3"></i>
+              <i class="fas fa-star" data-value="4"></i>
+              <i class="fas fa-star" data-value="5"></i>
+            </div>
+            <input type="hidden" id="avaliacaoEstrelas" value="0" required>
+          </div>
+
+          <div class="form-group">
+            <label for="avaliacaoComentario">Comentário:</label>
+            <textarea id="avaliacaoComentario" placeholder="Compartilhe sua experiência..." rows="4"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Enviar Avaliação</button>
+          <p id="avaliacaoError" class="error-message"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
